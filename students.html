@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management - SMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Extra design touch */
+        .btn-primary { background: #4e73df; border: none; }
+        .table-primary { background-color: #4e73df !important; color: white; }
+        .card { border-radius: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="d-flex" id="wrapper">
+    <div class="bg-dark text-white p-3" style="width: 250px; min-height: 100vh;">
+        <h3 class="text-center mb-4">SMS Portal</h3>
+        <ul class="nav flex-column mt-4">
+            <li class="nav-item"><a href="index.html" class="nav-link text-white">🏠 Dashboard</a></li>
+            <li class="nav-item"><a href="students.html" class="nav-link text-white active bg-primary rounded">👨‍🎓 Students</a></li>
+            <li class="nav-item"><a href="classes.html" class="nav-link text-white">🏫 Classes</a></li>
+            <li class="nav-item"><a href="attendance.html" class="nav-link text-white">📅 Attendance</a></li>
+        </ul>
+    </div>
+
+    <div class="container-fluid p-4">
+        <h2 class="mb-4">👨‍🎓 Student Management</h2>
+        
+        <div class="card p-4 shadow mb-4 border-0">
+            <h4 class="text-primary mb-3" id="formTitle">Add New Student</h4>
+            <form id="studentForm" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Roll No</label>
+                    <input type="number" id="rollNo" class="form-control" placeholder="101" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="fullName" class="form-control" placeholder="Enter Name" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="name@email.com" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Contact</label>
+                    <input type="text" id="contact" class="form-control" placeholder="Mobile No" required>
+                </div>
+                <div class="col-12 text-end">
+                    <button type="submit" id="submitBtn" class="btn btn-primary px-4">Save Student</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card shadow border-0 p-4">
+            <h4 class="text-secondary mb-3">Student Registered List</h4>
+            <div class="table-responsive">
+                <table class="table table-hover mt-2">
+                    <thead class="table-primary text-white">
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const studentForm = document.getElementById('studentForm');
+    const studentTableBody = document.getElementById('studentTableBody');
+    let editIndex = -1;
+
+    document.addEventListener('DOMContentLoaded', displayStudents);
+
+    studentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const student = {
+            rollNo: document.getElementById('rollNo').value,
+            name: document.getElementById('fullName').value,
+            email: document.getElementById('email').value,
+            contact: document.getElementById('contact').value
+        };
+
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+
+        if (editIndex === -1) {
+            students.push(student);
+        } else {
+            students[editIndex] = student;
+            editIndex = -1;
+            document.getElementById('submitBtn').innerText = "Save Student";
+            document.getElementById('formTitle').innerText = "Add New Student";
+        }
+
+        localStorage.setItem('students', JSON.stringify(students));
+        studentForm.reset();
+        displayStudents();
+    });
+
+    function displayStudents() {
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        studentTableBody.innerHTML = '';
+
+        if(students.length === 0) {
+            studentTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No students found.</td></tr>';
+            return;
+        }
+
+        students.forEach((s, index) => {
+            studentTableBody.innerHTML += `
+                <tr>
+                    <td><b>${s.rollNo}</b></td>
+                    <td>${s.name}</td>
+                    <td>${s.email}</td>
+                    <td>${s.contact}</td>
+                    <td>
+                        <button onclick="editStudent(${index})" class="btn btn-sm btn-warning">Edit</button>
+                        <button onclick="deleteStudent(${index})" class="btn btn-sm btn-danger">Delete</button>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function deleteStudent(index) {
+        if(confirm("Delete this student?")) {
+            let students = JSON.parse(localStorage.getItem('students')) || [];
+            students.splice(index, 1);
+            localStorage.setItem('students', JSON.stringify(students));
+            displayStudents();
+        }
+    }
+
+    function editStudent(index) {
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        const s = students[index];
+        document.getElementById('rollNo').value = s.rollNo;
+        document.getElementById('fullName').value = s.name;
+        document.getElementById('email').value = s.email;
+        document.getElementById('contact').value = s.contact;
+        
+        editIndex = index;
+        document.getElementById('submitBtn').innerText = "Update Student";
+        document.getElementById('formTitle').innerText = "Edit Student Details";
+    }
+</script>
+
+</body>
+</html>
